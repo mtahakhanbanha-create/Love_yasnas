@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>Soft Love Rain</title>
+
+<style>
+html,body{
+  margin:0;
+  overflow:hidden;
+  background: radial-gradient(circle at center,#120014,#000);
+}
+canvas{display:block;}
+</style>
+</head>
+
+<body>
+<canvas id="c"></canvas>
+
+<script>
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+
+c.width = innerWidth;
+c.height = innerHeight;
+
+let t = 0;
+
+// 💘 فقط تعداد کنترل‌شده (برای جلوگیری از لگ)
+let hearts = [];
+let texts = [];
+
+// جملات ساده و خوانا
+const loveTexts = [
+  "دوستت دارم ❤️",
+  "تو همه دنیامی",
+  "عاشقتم 💙",
+  "کنار تو آرومم",
+  "دل من پیش توئه",
+];
+
+function spawnHeart(){
+  return {
+    x: Math.random() * c.width,
+    y: -20,
+    size: Math.random() * 8 + 6,
+    speed: Math.random() * 1.5 + 1.2, // 🔥 سبک‌تر
+    rot: Math.random() * Math.PI,
+    rotSpeed: (Math.random() - 0.5) * 0.05,
+    color: "#ff4d88"
+  };
+}
+
+function spawnText(){
+  return {
+    x: Math.random() * c.width,
+    y: -20,
+    speed: 1.2,
+    text: loveTexts[Math.floor(Math.random()*loveTexts.length)],
+    alpha: 1
+  };
+}
+
+// تعداد منطقی برای جلوگیری از هنگ
+for(let i=0;i<80;i++) hearts.push(spawnHeart());
+
+function drawHeart(x, y, size){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.fillStyle = "#ff4d88";
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = "#ff4d88";
+
+  ctx.beginPath();
+
+  for(let i=0;i<360;i+=20){
+    let a = i*Math.PI/180;
+    let px = 16*Math.pow(Math.sin(a),3);
+    let py = 13*Math.cos(a)
+           -5*Math.cos(2*a)
+           -2*Math.cos(3*a)
+           -Math.cos(4*a);
+
+    let X = px * size * 0.1;
+    let Y = -py * size * 0.1;
+
+    if(i===0) ctx.moveTo(X,Y);
+    else ctx.lineTo(X,Y);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function updateHearts(){
+  for(let h of hearts){
+    h.y += h.speed;
+    h.x += Math.sin(t*0.01 + h.y*0.01)*0.3;
+
+    drawHeart(h.x,h.y,h.size);
+
+    if(h.y > c.height + 30){
+      Object.assign(h, spawnHeart());
+    }
+  }
+
+  // کنترل تعداد ثابت (نه انفجاری)
+  if(hearts.length < 100){
+    hearts.push(spawnHeart());
+  }
+}
+
+function updateTexts(){
+  for(let tItem of texts){
+    tItem.y += tItem.speed;
+    tItem.alpha -= 0.002;
+
+    ctx.globalAlpha = tItem.alpha;
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.font = "18px sans-serif";
+
+    ctx.fillText(tItem.text, tItem.x, tItem.y);
+
+    ctx.globalAlpha = 1;
+
+    if(tItem.y > c.height || tItem.alpha <= 0){
+      Object.assign(tItem, spawnText());
+    }
+  }
+
+  if(texts.length < 20){
+    texts.push(spawnText());
+  }
+}
+
+function animate(){
+  t++;
+
+  // fade نرم (نه سنگین)
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,c.width,c.height);
+
+  updateHearts();
+  updateTexts();
+
+  // قلب مرکزی ساده
+  ctx.fillStyle = "#ff2e8a";
+  ctx.font = "30px sans-serif";
+  ctx.fillText("❤️", c.width/2, c.height/2);
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+  </html>
